@@ -264,7 +264,7 @@ Convierte el conjunto de datos TB en _tidy_ utilizando `gather` y `separate`.
 library(dplyr)
 
 gather(raw,key='Sex_age', value='cases', 3:length(colnames(raw)))%>%
-  separate(Sex_age,c('Sex','Age'), sep=1)%>%
+  separate(Sex_age,c('Sex','Age'), sep=1)%>%  #separar por indice
   filter(!is.na(cases))
 ```
 
@@ -287,7 +287,10 @@ Para obtener la versión _tidy_ primero juntamos todos los días en una variable
 Obtén la versión _tidy_ del conjunto de datos `weather` utilizando las funciones `pivot_longer` y `pivot_wider`. Además cambiaremos las columnas `year`, `month` y `dia` por una única variable `fecha`. Para que la operación `pivot_wider` no de error tendremos que eliminar los NA's cuando usemos `pivot_longer`.
 
 ```{r}
-
+#TODO
+raw <- raw %>% 
+  pivot_longer(names_to='dia', values_to='values',cols=starts_with('d')) 
+  
 
 ```
 
@@ -344,8 +347,12 @@ En nuestro estudio queremos aplicar una serie de criterios de exclusión sobre l
 * Nota: Revisar el uso de la función filter vista en clase y tener en cuenta los operadores de comparación: igual ==, distinto !=, mayor >, mayor o igual >=, menor <, menor o igual <=.
 
 ```{r }
+library(stringr)
 
-
+planes.f <- planes %>% 
+  filter(!str_detect(str_to_lower(manufacturer),'.*douglas.*')) %>%
+  filter(between(seats,90,210)) %>%
+  mutate(manufacturer=ifelse(str_detect(str_to_lower(manufacturer),'.*airbus*'),'AIRBUS COMP', manufacturer))
 
 ```
 
@@ -355,7 +362,8 @@ En nuestro estudio queremos aplicar una serie de criterios de exclusión sobre l
 Crea un data frame denominado `flights.f` que contenga los vuelos que involucren a los aviones presentes en el data frame `planes.f`. Para ello utiliza algunas de las funciones de **XXX_join** y la variable `tailnum` que es común en ambos data frames. 
 
 ```{r }
-
+flights.f <- flights%>%
+  inner_join(planes.f %>%select(tailnum), by='tailnum')
 
 ```
 
@@ -376,7 +384,9 @@ Existen variables que, a priori, no tienen demasiado interés para el estudio qu
 * En el data frame  `planes` quédate con todas las variables excepto `speed` y `type`.
 
 ```{r }
-
+library(dbplyr)
+flights <- flights %>% 
+  select(-time_hour,-starts_with('time'))
 ```
 
 ### Ejercicio 10
@@ -393,7 +403,11 @@ Incorpora una nueva variable a `flights` denominado `Full_Date` que sea de tipo 
 Utilizando las funciones `group_by`, `summarise` y `filter`, crea un data frame donde se calcule el número de vuelos (`Num_flights`), la distancia media recorrida (`Mean_distance`) y la distancia total recorrida (`Total_distance`) para cada uno de los aviones (`tailnum`) presentes en el conjunto `flights`. Descarta aquellos registros del data frame en los que la variable `tailnum` tenga un valor NA. Utiliza el operador pipe para enlazar las funciones. Almacena el data frame en una variable denominada `Distances_plane`.  
 
 ```{r }
-
+agregado <- flights %>% 
+  group_by(tailnum) %>% 
+  summarise(Num_flights=n(), #todo lo de sumarise tienen que ser funciones agregación
+            Mean_distance=mean(distance),
+            Total_distance=sum(distance))
 ```
 
 
